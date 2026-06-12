@@ -150,3 +150,22 @@ it('generates 1000 ulids in sorted order', function () {
 
     expect($ulids)->toBe($sorted);
 });
+
+it('throws on monotonic counter overflow', function () {
+    // Fix the time so generate() takes the monotonic-increment path.
+    $time = new DateTimeImmutable('@1700000000');
+    $timestampMs = (int) ($time->format('U.u') * 1000);
+
+    // Force the stored random component to its maximum so the next
+    // increment within the same millisecond would carry past 0xFF.
+    $reflection = new ReflectionClass(Ulid::class);
+    $reflection->setStaticPropertyValue('lastTimestampMs', $timestampMs);
+    $reflection->setStaticPropertyValue('lastRandomBytes', str_repeat("\xFF", 10));
+
+    expect(fn () => Ulid::generate($time))
+        ->toThrow(RuntimeException::class, 'ULID monotonic counter overflow');
+
+    // Reset state so it cannot leak into other tests.
+    $reflection->setStaticPropertyValue('lastTimestampMs', 0);
+    $reflection->setStaticPropertyValue('lastRandomBytes', '');
+});

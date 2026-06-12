@@ -54,12 +54,20 @@ class Ulid
         if ($timestampMs === self::$lastTimestampMs && self::$lastRandomBytes !== '') {
             // Increment the 80-bit random portion for monotonicity
             $random = self::$lastRandomBytes;
+            $overflow = true;
             for ($i = 9; $i >= 0; $i--) {
                 $val = ord($random[$i]) + 1;
                 $random[$i] = chr($val & 0xFF);
                 if ($val < 256) {
+                    $overflow = false;
                     break;
                 }
+            }
+
+            // Per the ULID spec, an overflow of the random component within the
+            // same millisecond must error rather than silently wrap to zero.
+            if ($overflow) {
+                throw new \RuntimeException('ULID monotonic counter overflow');
             }
         } else {
             $random = self::getRandomizer()->getBytes(10);

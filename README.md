@@ -6,7 +6,11 @@
 
 A pure PHP library to generate and validate ULIDs (Universally Unique Lexicographically Sortable Identifiers). Crockford Base32 encoded, monotonic, with UUID interop via [webpatser/uuid](https://github.com/webpatser/uuid).
 
-**Requirements:** PHP ^8.5 (no extensions required)
+**Requirements:** PHP ^8.6 (no extensions required)
+
+## PHP version policy
+
+This package supports only the latest stable PHP release. When a new PHP version is released, the next release of this package requires it and support for the previous PHP version ends. Currently: PHP 8.6.
 
 ## Installation
 

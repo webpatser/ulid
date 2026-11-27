@@ -76,13 +76,8 @@ class Ulid
 
         self::$lastRandomBytes = $random;
 
-        // Pack 48-bit timestamp as 6 bytes big-endian
-        $timestampBytes = '';
-        for ($i = 5; $i >= 0; $i--) {
-            $timestampBytes .= chr(($timestampMs >> ($i * 8)) & 0xFF);
-        }
-
-        return new static($timestampBytes.$random);
+        // Pack 48-bit timestamp as 6 bytes big-endian (low 6 bytes of a 64-bit big-endian pack)
+        return new static(substr(pack('J', $timestampMs), 2).$random);
     }
 
     #[\NoDiscard]
@@ -126,6 +121,7 @@ class Ulid
         return true;
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return self::encode($this->bytes);
@@ -159,12 +155,7 @@ class Ulid
     #[\NoDiscard]
     public function getTimestampMs(): int
     {
-        $ms = 0;
-        for ($i = 0; $i < 6; $i++) {
-            $ms = ($ms << 8) | ord($this->bytes[$i]);
-        }
-
-        return $ms;
+        return unpack('J', "\0\0".substr($this->bytes, 0, 6))[1];
     }
 
     #[\NoDiscard]
